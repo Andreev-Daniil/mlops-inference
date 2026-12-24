@@ -94,6 +94,9 @@ def _redis_context(key: str):
         return None
     try:
         raw = redis_client.get(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, key)
+        if raw is None and key == FEATURE_KEY:
+            redis_client.setnx(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, key, _sine_context())
+            raw = redis_client.get(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, key)
     except Exception:
         return None
     if raw is None:
