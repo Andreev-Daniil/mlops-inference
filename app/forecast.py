@@ -1,9 +1,5 @@
-"""Numpy port of the Timestral-5M ONNX pre/post-processing.
-
-Mirrors upstream mistralai/timestral (Apache-2.0) and the export reference
-onnx-community/Timestral-5M-ONNX (reference/core.py): causal per-patch statistics
-in float64, asinh squash, two-stream masks, quantile denormalization, capping,
-symmetric averaging and non-negative clipping.
+"""Numpy port of Timestral-5M pre/post-processing, mirroring mistralai/timestral (Apache-2.0)
+and onnx-community/Timestral-5M-ONNX reference/core.py (float64 stats, asinh, two-stream masks).
 """
 
 import numpy as np

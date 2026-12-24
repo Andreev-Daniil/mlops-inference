@@ -1,7 +1,6 @@
-"""Minimal PostgreSQL client on the stdlib only: MD5 auth + simple query protocol.
+"""Stdlib-only Postgres client (MD5 auth + simple query): no psycopg, to stay in the allowed dependency list.
 
-Keeps the image inside the allowed dependency list (no psycopg). The feature-db
-Deployment is configured with POSTGRES_HOST_AUTH_METHOD=md5 to match.
+feature-db must run with POSTGRES_HOST_AUTH_METHOD=md5 to match.
 """
 
 import hashlib
