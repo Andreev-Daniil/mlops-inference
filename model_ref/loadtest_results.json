@@ -1,0 +1,92 @@
+[
+  {
+    "endpoint": "infer",
+    "concurrency": 1,
+    "duration_s": 15.0,
+    "requests": 248,
+    "errors": 0,
+    "status_counts": {
+      "200": 248
+    },
+    "rps": 16.5,
+    "p50_ms": 47.9,
+    "p95_ms": 96.2,
+    "p99_ms": 100.2,
+    "mean_ms": 60.6
+  },
+  {
+    "endpoint": "infer",
+    "concurrency": 4,
+    "duration_s": 15.2,
+    "requests": 388,
+    "errors": 0,
+    "status_counts": {
+      "200": 388
+    },
+    "rps": 25.6,
+    "p50_ms": 149.1,
+    "p95_ms": 301.1,
+    "p99_ms": 344.4,
+    "mean_ms": 155.4
+  },
+  {
+    "endpoint": "infer",
+    "concurrency": 8,
+    "duration_s": 15.3,
+    "requests": 400,
+    "errors": 0,
+    "status_counts": {
+      "200": 400
+    },
+    "rps": 26.1,
+    "p50_ms": 269.3,
+    "p95_ms": 615.0,
+    "p99_ms": 761.0,
+    "mean_ms": 302.7
+  },
+  {
+    "endpoint": "forecast",
+    "concurrency": 1,
+    "duration_s": 15.1,
+    "requests": 195,
+    "errors": 0,
+    "status_counts": {
+      "200": 195
+    },
+    "rps": 12.9,
+    "p50_ms": 60.8,
+    "p95_ms": 118.8,
+    "p99_ms": 151.9,
+    "mean_ms": 77.6
+  },
+  {
+    "endpoint": "forecast",
+    "concurrency": 4,
+    "duration_s": 15.3,
+    "requests": 150,
+    "errors": 0,
+    "status_counts": {
+      "200": 150
+    },
+    "rps": 9.8,
+    "p50_ms": 310.8,
+    "p95_ms": 939.2,
+    "p99_ms": 1242.1,
+    "mean_ms": 404.0
+  },
+  {
+    "endpoint": "forecast",
+    "concurrency": 8,
+    "duration_s": 15.8,
+    "requests": 155,
+    "errors": 0,
+    "status_counts": {
+      "200": 155
+    },
+    "rps": 9.8,
+    "p50_ms": 416.4,
+    "p95_ms": 2078.1,
+    "p99_ms": 2391.7,
+    "mean_ms": 800.3
+  }
+]

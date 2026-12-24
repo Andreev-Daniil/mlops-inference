@@ -1,0 +1,120 @@
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: .3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid rgba(128,128,128,.35); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: rgba(128,128,128,.12); }
+  code, pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86rem; }
+  pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  .ok { color: #2e9e5b; font-weight: 600; white-space: nowrap; }
+  .badge { display: inline-block; background: rgba(46,158,91,.15); color: #2e9e5b; border-radius: 6px; padding: 2px 8px; font-size: .8rem; font-weight: 600; margin-right: 6px; }
+  .muted { opacity: .75; font-size: .88rem; }
+  .scroll { overflow-x: auto; }
+  a { color: #4a9eda; }
+</style>
+
+<h1>MLOps: Timestral-5M inference в Kubernetes — итоговый отчёт</h1>
+<p class="muted">24 декабря 2026 · Docker Desktop Kubernetes v1.36.1 (WSL2, Ryzen 9 5900HX) · namespace <code>hw2</code> · cluster-admin подтверждён</p>
+<p>
+  <span class="badge">ДЗ1: все пункты + доп. балл</span>
+  <span class="badge">ДЗ2: 10/10 + 3/3 доп. балла</span>
+</p>
+<p>
+  Репозиторий: <a href="https://github.com/Andreev-Daniil/mlops-inference">github.com/Andreev-Daniil/mlops-inference</a> ·
+  Образ: <code>ghcr.io/andreev-daniil/mlops-inference:v1|v2</code> (публичный) ·
+  Модель: <a href="https://huggingface.co/onnx-community/Timestral-5M-ONNX">onnx-community/Timestral-5M-ONNX</a>
+</p>
+
+<h2>ДЗ1 — что сделано</h2>
+<div class="scroll">
+<table>
+  <tr><th>Пункт</th><th>Статус</th><th>Детали</th></tr>
+  <tr><td>1. Модель с HF</td><td class="ok">✓</td>
+      <td><b>Timestral-5M</b> (Mistral AI, 2026) — прогнозирование временных рядов: контекст 512 точек → 32 шага, 21 квантиль. 21.2 МБ ONNX. Лёгкая, небанальная, не из списка занятых вариантов.</td></tr>
+  <tr><td>2. Контракт OIP v2</td><td class="ok">✓</td>
+      <td>KServe Open Inference Protocol v2 (REST): <code>/v2/health/live|ready</code>, <code>/v2</code>, <code>/v2/models/timestral-5m</code> (сигнатуры), <code>/v2/models/timestral-5m/ready</code>, <code>/v2/models/timestral-5m/infer</code>. Ошибки — <code>400/404 {"error": ...}</code>.</td></tr>
+  <tr><td>3. Docker-образ</td><td class="ok">✓</td>
+      <td><b>375 МБ</b> (&lt; 1 ГБ). python:3.12-slim + fastapi/uvicorn/onnx. Инференс через <code>onnx.reference</code> — строго разрешённый список зависимостей; numpy — транзитивная зависимость onnx. Препроцессинг Timestral портирован на чистый numpy из upstream (Apache-2.0).</td></tr>
+  <tr><td>4. CI/CD</td><td class="ok">✓</td>
+      <td>GitHub Actions (<code>.github/workflows/build.yml</code>): push в main → buildx-сборка matrix v1/v2 → пуш в GHCR с <b>SBOM + provenance</b>. Оба запуска зелёные (~1 мин).</td></tr>
+  <tr><td>5. Публичный registry</td><td class="ok">✓</td>
+      <td>GHCR-пакет публичный; анонимный pull проверен (HTTP 200 без токена). Кластер стянул образ из GHCR при пересоздании реплик.</td></tr>
+  <tr><td>6. [+1] Нагрузочный отчёт</td><td class="ok">✓</td>
+      <td>Ниже: 6 фаз, 1536 запросов, <b>0 ошибок</b>.</td></tr>
+</table>
+</div>
+
+<h2>Fuzzing-устойчивость (критерий проверки ДЗ1)</h2>
+<p>Контракт протестирован 30 проверками (<code>model_ref/test_contract.py</code>): валидные infer (R=1, R=2, с id), неизвестная модель → 404, и 16 классов невалидных запросов → 400 без падений: отсутствие/дубликат/лишний вход, неверный datatype, неверная размерность, несовпадение длины data и shape, нечисловые данные, NaN, несогласованный R, отрицательные размерности, нецелые INT64, не-bool BOOL, R &gt; 64, битый JSON. <b>30/30 passed.</b></p>
+<p>SBOM образа (SPDX, из registry): fastapi, uvicorn, onnx, numpy — никаких torch/sklearn/psycopg. Размер 375 МБ.</p>
+
+<h2>Нагрузочное тестирование (доп. балл ДЗ1)</h2>
+<p class="muted">Методика: генератор нагрузки — Pod внутри кластера (образ сервиса, 1 CPU limit), запросы через ClusterIP DNS <code>inference.hw2.svc.cluster.local</code>, фазы по 15 с, concurrency 1/4/8. Реплики: 2 (HPA масштабировал до 3 под нагрузкой). Лимиты сервиса: 500m CPU / 512Mi на реплику. Скрипт: <code>model_ref/loadtest.py</code>, сырые данные: <code>model_ref/loadtest_results.json</code>.</p>
+<div class="scroll">
+<table>
+  <tr><th>Эндпоинт</th><th>Concurrency</th><th>RPS</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>Ошибки</th></tr>
+  <tr><td rowspan="3">OIP /infer (R=1)</td><td>1</td><td>16.5</td><td>47.9</td><td>96.2</td><td>100.2</td><td>0 / 248</td></tr>
+  <tr><td>4</td><td>25.6</td><td>149.1</td><td>301.1</td><td>344.4</td><td>0 / 388</td></tr>
+  <tr><td>8</td><td>26.1</td><td>269.3</td><td>615.0</td><td>761.0</td><td>0 / 400</td></tr>
+  <tr><td rowspan="3">/forecast (признаки из БД)</td><td>1</td><td>12.9</td><td>60.8</td><td>118.8</td><td>151.9</td><td>0 / 195</td></tr>
+  <tr><td>4</td><td>9.8</td><td>310.8</td><td>939.2</td><td>1242.1</td><td>0 / 150</td></tr>
+  <tr><td>8</td><td>9.8</td><td>416.4</td><td>2078.1</td><td>2391.7</td><td>0 / 155</td></tr>
+</table>
+</div>
+<p><b>Итого: 1536 запросов, 0 ошибок.</b> Потолок ~26 rps на /infer при 2–3 репликах с лимитом 500m CPU (референсный рантайм ~0.1 CPU·с/запрос). /forecast дополнительно ходит в Postgres (соединение на запрос), поэтому чувствительнее к очереди.</p>
+<p><b>Найденный и исправленный дефект:</b> первый прогон дал p50 ≈ 1.2 с и ошибки. Причины: (1) OpenBLAS по умолчанию создаёт пул потоков по числу ядер и при cgroup-лимите 500m попадает в жёсткий троттлинг (728/1051 периодов, 676 с throttled); (2) liveness-проба с таймаутом 1 с убивала Pod под нагрузкой. Фикс: <code>OPENBLAS_NUM_THREADS=1</code> в образе + <code>timeoutSeconds: 5, failureThreshold: 5</code> у liveness. После фикса p50 на единичном запросе: 1200 мс → 48 мс (в 25 раз).</p>
+
+<h2>ДЗ2 — повторная верификация на новом сервисе</h2>
+<div class="scroll">
+<table>
+  <tr><th>Критерий</th><th>Статус</th><th>Фактический результат</th></tr>
+  <tr><td>1. Две реплики, версия, ресурсы (2 б.)</td><td class="ok">✓</td>
+      <td>Deployment <code>inference</code>: 2/2 Ready, образ <code>ghcr.io/andreev-daniil/mlops-inference:v1</code> (тег зафиксирован). Requests 100m/256Mi, limits 500m/512Mi.</td></tr>
+  <tr><td>2. ClusterIP + DNS + port-forward (2 б.)</td><td class="ok">✓</td>
+      <td>Из отдельного Pod: <code>/v2</code> и <code>/forecast</code> по DNS <code>inference.hw2.svc.cluster.local</code> → 200. Port-forward 127.0.0.1:8090: metadata, infer, forecast работают.</td></tr>
+  <tr><td>3. ConfigMap (2 б.)</td><td class="ok">✓</td>
+      <td>MODEL_NAME/MODEL_PATH из <code>inference-config</code>. Патч → <code>timestral-renamed</code> в /metadata после rollout restart; возврат к <code>timestral-5m</code> подтверждён.</td></tr>
+  <tr><td>4. PVC + Job (2 б.)</td><td class="ok">✓</td>
+      <td>Job <code>model-download</code> <b>скачал model.onnx с HuggingFace</b> на PVC (21 212 151 байт, origin — URL HF). Обе реплики читают /data/model.onnx (readOnly). Удаление Pod → новые реплики с тех же файлов, Job не перезапускался.</td></tr>
+  <tr><td>5. Пробы + восстановление (2 б.)</td><td class="ok">✓</td>
+      <td>Readiness <code>/v2/health/ready</code> (200 после загрузки модели), liveness <code>/v2/health/live</code>. Удаление Pod → две Ready-реплики восстановлены.</td></tr>
+  <tr><td>6. [+1] Update/rollback</td><td class="ok">✓</td>
+      <td><code>set image …:v2</code> → /metadata <code>"version":"v2"</code>; <code>rollout undo</code> → <code>"version":"v1"</code>.</td></tr>
+  <tr><td>7. [+1] HPA 2→3→2</td><td class="ok">✓</td>
+      <td>Под нагрузкой: <code>SuccessfulRescale: New size: 3</code>, 3/3 Ready (дважды: curl-нагрузка и loadtest-Pod). После снятия: cpu 3%/50%, снова 2 реплики.</td></tr>
+  <tr><td>8. [+1] База признаков + Secret</td><td class="ok">✓</td>
+      <td>Креды из Secret <code>inference-db</code>. Доступ — <b>минимальный Postgres-клиент на stdlib</b> (MD5-auth + simple query, <code>app/pg.py</code>), чтобы остаться в рамках списка зависимостей. Сдвиг ряда series-sine на +30 в БД → медиана прогноза сдвинулась ровно на +30.0; данные возвращены.</td></tr>
+</table>
+</div>
+
+<h2>Архитектура</h2>
+<pre>HuggingFace (Timestral-5M-ONNX, 21 МБ)
+        │  Job model-download (скачивание на PVC; fallback — копия в образе)
+        ▼
+PVC inference-data ──readOnly──► Deployment inference (2 реплики, OIP v2)
+                                   │  env: MODEL_NAME/MODEL_PATH ← ConfigMap inference-config
+                                   │  DB_* ← Secret inference-db
+                                   ▼
+                              Postgres feature-db (ряды series-sine / series-trend)
+Service inference (ClusterIP 80→8000) · HPA inference (CPU 50%, 2–3)
+GitHub Actions → buildx (SBOM/provenance) → ghcr.io (публичный)</pre>
+
+<h2>Как воспроизвести</h2>
+<pre>docker build --build-arg IMAGE_VERSION=v1 -t ghcr.io/andreev-daniil/mlops-inference:v1 .
+kubectl apply -f k8s\addons\metrics-server.yaml
+kubectl create namespace hw2
+kubectl apply -k k8s\ -n hw2
+kubectl port-forward -n hw2 svc/inference 8090:80 --address 127.0.0.1
+
+curl http://127.0.0.1:8090/v2/models/timestral-5m
+curl -X POST http://127.0.0.1:8090/v2/models/timestral-5m/infer -H "Content-Type: application/json" -d @k8s\examples\infer.json
+curl -X POST http://127.0.0.1:8090/forecast -H "Content-Type: application/json" -d @k8s\examples\forecast.json</pre>
+
+<h2>Замечания</h2>
+<ul>
+  <li>Сервис полностью переписан под ДЗ1: модель с HF, контракт OIP v2, зависимости строго из списка (fastapi, uvicorn, onnx). Прежний sklearn-вариант удалён.</li>
+  <li>Точность numpy-порта препроцессинга: синусоида — MAE 0.125 при амплитуде 10; тренд — ошибка среднего 0.4; константный ряд воспроизводится точно (<code>model_ref/test_port.py</code>).</li>
+  <li>Port-forward оставлен включённым на <code>127.0.0.1:8090</code> (8080 занят другим процессом).</li>
+  <li>Лицензия весов: Mistral AI modified MIT (атрибуция «2026 — Mistral AI»); upstream-код препроцессинга Apache-2.0, референсные файлы в <code>model_ref/</code>.</li>
+</ul>
