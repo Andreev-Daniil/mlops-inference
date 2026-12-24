@@ -1,0 +1,33 @@
+PASS live -> 200 
+PASS server metadata -> 200 
+PASS model metadata -> 200 
+PASS model ready -> 200 
+PASS unknown model 404 -> 404 
+PASS unknown model ready 404 -> 404 
+PASS hw2 metadata -> 200 
+PASS infer R=2 -> 200 
+PASS infer R=1 -> 200 
+PASS infer with id -> 200 
+PASS missing input 400 -> 400 
+PASS wrong datatype 400 -> 400 
+PASS wrong fixed dim 400 -> 400 
+PASS data length mismatch 400 -> 400 
+PASS non-numeric data 400 -> 400 
+PASS NaN data 400 -> 400 
+PASS inconsistent R 400 -> 400 
+PASS unknown input 400 -> 400 
+PASS duplicate input 400 -> 400 
+PASS empty inputs 400 -> 400 
+PASS non-int INT64 400 -> 400 
+PASS bad BOOL values 400 -> 400 
+PASS negative dim 400 -> 400 
+PASS R over limit 400 -> 400 
+PASS invalid JSON 400 -> 400 
+PASS infer unknown model 404 -> 404 
+PASS forecast context -> 200 
+  forecast sine MAE: 0.125
+PASS forecast wrong length 400 -> 400 
+PASS forecast empty 422 -> 422 
+PASS forecast unknown entity (404 with db / 503 without) -> 404 
+
+30/30 passed

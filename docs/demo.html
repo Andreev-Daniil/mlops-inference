@@ -1,0 +1,142 @@
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 980px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: .3rem; }
+  h3 { font-size: 1rem; margin-top: 1.4rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid rgba(128,128,128,.35); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: rgba(128,128,128,.12); }
+  code, pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86rem; }
+  pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  .ok { color: #2e9e5b; font-weight: 600; white-space: nowrap; }
+  .badge { display: inline-block; background: rgba(46,158,91,.15); color: #2e9e5b; border-radius: 6px; padding: 2px 8px; font-size: .8rem; font-weight: 600; margin-right: 6px; }
+  .muted { opacity: .75; font-size: .88rem; }
+  .scroll { overflow-x: auto; }
+  .req { color: #4a9eda; }
+</style>
+
+<h1>Живой тест и демо — Timestral-5M inference в Kubernetes</h1>
+<p class="muted">24 декабря 2026, проведено на развёрнутом кластере Docker Desktop K8s v1.36.1, namespace <code>hw2</code> · все выводы ниже — реальные ответы сервиса и kubectl, зафиксированные во время прогона</p>
+<p><span class="badge">Контракт: 30/30</span><span class="badge">Нагрузка: 1522 запроса, 0 ошибок</span><span class="badge">Все сценарии ДЗ2 продемонстрированы</span></p>
+
+<h2>1. Тест контракта OIP v2 против кластера — 30/30</h2>
+<p>Прогон <code>model_ref/test_contract.py</code> через port-forward <code>127.0.0.1:8090</code> → живой сервис в кластере:</p>
+<pre>PASS live / ready / server metadata / model metadata / model ready
+PASS unknown model 404, unknown model ready 404
+PASS infer R=2, R=1, with id
+PASS 14 классов невалидных запросов -> 400 (missing/duplicate/unknown input,
+     wrong datatype, wrong dim, length mismatch, non-numeric, NaN,
+     inconsistent R, empty inputs, non-int INT64, bad BOOL, negative dim, R>64)
+PASS invalid JSON 400, infer unknown model 404
+PASS forecast context (MAE 0.125), wrong length 400, empty 422, unknown entity 404
+30/30 passed</pre>
+<p>Реальные ответы сервиса на fuzz-запросы (из демо-прогона):</p>
+<div class="scroll">
+<table>
+  <tr><th>Случай</th><th>HTTP</th><th>Ответ сервиса</th></tr>
+  <tr><td>Отсутствует вход positions</td><td>400</td><td><code>{"error": "missing inputs: ['positions']"}</code></td></tr>
+  <tr><td>datatype FP64 вместо FP32</td><td>400</td><td><code>{"error": "input 'scaled': datatype must be FP32"}</code></td></tr>
+  <tr><td>NaN в данных</td><td>400</td><td><code>{"error": "input 'scaled': non-finite values are not allowed"}</code></td></tr>
+</table>
+</div>
+
+<h2>2. HTTP-демо (реальные запросы/ответы)</h2>
+
+<h3>2.1 Метаданные — GET /metadata</h3>
+<pre class="req">curl http://127.0.0.1:8090/metadata</pre>
+<pre>{"model_name": "timestral-5m", "model_path": "/data/model.onnx",
+ "model_repo": "onnx-community/Timestral-5M-ONNX", "version": "v1",
+ "model_loaded": true, "feature_store_enabled": true,
+ "protocol": "KServe Open Inference Protocol v2"}   // 200, 32.7 мс</pre>
+
+<h3>2.2 Сигнатуры модели — GET /v2/models/timestral-5m</h3>
+<div class="scroll">
+<table>
+  <tr><th>Вход</th><th>Тип</th><th>Форма</th></tr>
+  <tr><td>scaled</td><td>FP32</td><td>[R, 512]</td></tr>
+  <tr><td>missing</td><td>FP32</td><td>[R, 512]</td></tr>
+  <tr><td>time_mask</td><td>BOOL</td><td>[R, 1, 17, 17]</td></tr>
+  <tr><td>variate_mask</td><td>BOOL</td><td>[17, 1, R, R]</td></tr>
+  <tr><td>positions</td><td>INT64</td><td>[R, 17]</td></tr>
+  <tr><td><b>Выход preds</b></td><td>FP32</td><td>[R, 32, 21] — 21 квантиль на 32 шага</td></tr>
+</table>
+</div>
+
+<h3>2.3 OIP inference — POST /v2/models/timestral-5m/infer</h3>
+<pre class="req">curl -X POST .../v2/models/timestral-5m/infer -d @k8s/examples/infer.json</pre>
+<pre>HTTP 200, 53.0 мс · id="example-1" echoed · model_name="timestral-5m"
+outputs[0]: shape [1, 32, 21], 672 значения, sample [0.097, 0.097, 0.097, 0.097, 0.098]</pre>
+
+<h3>2.4 Прогноз по контексту — POST /forecast</h3>
+<pre class="req">{"context": [512 точек синусоиды: 10·sin(2πi/64)+50]}</pre>
+<pre>HTTP 200, 127.3 мс · медиана продолжает синусоиду:
+прогноз [50.02, 50.92, 51.83, 52.75, ...]
+истина  [50.00, 50.98, 51.95, 52.90, ...]
+MAE = 0.125 при амплитуде 10 (1.25%)</pre>
+
+<h3>2.5 Прогноз из базы признаков — POST /forecast {"entity_id": ...}</h3>
+<pre>series-sine  -> 200, 98.3 мс, source="feature-store", медиана [50.02, 50.92, 51.83, 52.75, 53.73]
+series-trend -> 200, 103.6 мс, source="feature-store", медиана [251.83, 252.17, 252.51, 252.89, 253.58]</pre>
+
+<h3>2.6 Изменение признаков в БД меняет ответ (доп. балл ДЗ2)</h3>
+<pre class="req">UPDATE features SET context = &lt;ряд сдвинут на +30&gt; WHERE entity_id='series-sine';  -- UPDATE 1</pre>
+<pre>до:    медиана [50.02, 50.92, 51.83]
+после: медиана [80.02, 80.92, 81.83]
+средний сдвиг прогноза: +30.0 — ровно сдвиг ряда · данные возвращены обратно (UPDATE 1)</pre>
+
+<h2>3. Kubernetes-демо (живые сценарии)</h2>
+<div class="scroll">
+<table>
+  <tr><th>Сценарий</th><th>Статус</th><th>Зафиксированный результат</th></tr>
+  <tr><td>ConfigMap: смена MODEL_NAME</td><td class="ok">✓</td>
+      <td>Патч <code>inference-config</code> → <code>demo-renamed</code> + rollout restart → GET /metadata из отдельного Pod по DNS вернул <code>"model_name": "demo-renamed"</code>. Имя возвращено к <code>timestral-5m</code>.</td></tr>
+  <tr><td>Обновление на v2</td><td class="ok">✓</td>
+      <td><code>kubectl set image …:v2</code> → rollout → /metadata: <code>"version": "v2"</code> (образ стянут из GHCR).</td></tr>
+  <tr><td>Откат на v1</td><td class="ok">✓</td>
+      <td><code>kubectl rollout undo</code> → rollout → /metadata: <code>"version": "v1"</code>.</td></tr>
+  <tr><td>Удаление Pod → восстановление</td><td class="ok">✓</td>
+      <td>Удалён <code>inference-7f594fc869-c7x9t</code> → через 5 с новая реплика 1/1 Ready, всего 2/2; Job model-download не перезапускался (модель уже на PVC).</td></tr>
+  <tr><td>HPA: 2 → 3 под нагрузкой</td><td class="ok">✓</td>
+      <td>Нагрузочный Pod (4 цикла запросов): <code>cpu: 322%/50%</code> → <code>REPLICAS 3</code>, 3/3 Ready.</td></tr>
+  <tr><td>HPA: 3 → 2 после снятия</td><td class="ok">✓</td>
+      <td>После удаления нагрузки: <code>cpu: 3%/50%</code> → <code>REPLICAS 2</code>.</td></tr>
+</table>
+</div>
+
+<h3>Нагрузочный прогон во время демо (внутри кластера, через ClusterIP DNS)</h3>
+<div class="scroll">
+<table>
+  <tr><th>Эндпоинт</th><th>Concurrency</th><th>RPS</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>Ошибки</th></tr>
+  <tr><td rowspan="3">OIP /infer</td><td>1</td><td>14.6</td><td>52.4</td><td>98.0</td><td>101.7</td><td>0 / 219</td></tr>
+  <tr><td>4</td><td>21.5</td><td>189.9</td><td>360.7</td><td>379.0</td><td>0 / 326</td></tr>
+  <tr><td>8</td><td>27.5</td><td>243.8</td><td>604.0</td><td>656.6</td><td>0 / 428</td></tr>
+  <tr><td rowspan="3">/forecast (из БД)</td><td>1</td><td>13.2</td><td>58.5</td><td>112.5</td><td>140.3</td><td>0 / 198</td></tr>
+  <tr><td>4</td><td>12.2</td><td>236.8</td><td>803.4</td><td>857.2</td><td>0 / 188</td></tr>
+  <tr><td>8</td><td>10.6</td><td>318.5</td><td>2091.6</td><td>2599.0</td><td>0 / 163</td></tr>
+</table>
+</div>
+<p><b>1522 запроса, 0 ошибок.</b> HPA во время прогона масштабировал Deployment до 3 реплик и вернул к 2 после.</p>
+
+<h2>4. Как повторить демо</h2>
+<pre>kubectl port-forward -n hw2 svc/inference 8090:80 --address 127.0.0.1
+
+:: контракт (30 проверок)
+set TARGET_BASE=http://127.0.0.1:8090 && .venv\Scripts\python.exe model_ref\test_contract.py
+
+:: HTTP-демо с фиксацией evidence
+.venv\Scripts\python.exe model_ref\demo_http.py
+
+:: ConfigMap
+kubectl patch configmap inference-config -n hw2 --type merge -p "{\"data\":{\"MODEL_NAME\":\"demo-renamed\"}}"
+kubectl rollout restart deployment/inference -n hw2
+
+:: обновление / откат
+kubectl set image deployment/inference inference=ghcr.io/andreev-daniil/mlops-inference:v2 -n hw2
+kubectl rollout undo deployment/inference -n hw2
+
+:: HPA
+kubectl create configmap loadtest-script -n hw2 --from-file=loadtest.py=model_ref\loadtest.py
+kubectl apply -f model_ref\loadtest-pod.yaml -n hw2
+kubectl get hpa inference -n hw2 -w</pre>
+
+<p class="muted">Артефакты прогонов: <code>model_ref/demo_contract.txt</code>, <code>model_ref/demo_evidence.json</code>, <code>model_ref/demo_loadtest.txt</code>. Сервис работает, port-forward на 127.0.0.1:8090 активен.</p>

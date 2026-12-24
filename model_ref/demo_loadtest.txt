@@ -1,0 +1,8 @@
+target: http://inference.hw2.svc.cluster.local
+{"endpoint": "infer", "concurrency": 1, "duration_s": 15.0, "requests": 219, "errors": 0, "status_counts": {"200": 219}, "rps": 14.6, "p50_ms": 52.4, "p95_ms": 98.0, "p99_ms": 101.7, "mean_ms": 68.6}
+{"endpoint": "infer", "concurrency": 4, "duration_s": 15.2, "requests": 326, "errors": 0, "status_counts": {"200": 326}, "rps": 21.5, "p50_ms": 189.9, "p95_ms": 360.7, "p99_ms": 379.0, "mean_ms": 185.4}
+{"endpoint": "infer", "concurrency": 8, "duration_s": 15.6, "requests": 428, "errors": 0, "status_counts": {"200": 428}, "rps": 27.5, "p50_ms": 243.8, "p95_ms": 604.0, "p99_ms": 656.6, "mean_ms": 285.0}
+{"endpoint": "forecast", "concurrency": 1, "duration_s": 15.1, "requests": 198, "errors": 0, "status_counts": {"200": 198}, "rps": 13.2, "p50_ms": 58.5, "p95_ms": 112.5, "p99_ms": 140.3, "mean_ms": 76.0}
+{"endpoint": "forecast", "concurrency": 4, "duration_s": 15.5, "requests": 188, "errors": 0, "status_counts": {"200": 188}, "rps": 12.2, "p50_ms": 236.8, "p95_ms": 803.4, "p99_ms": 857.2, "mean_ms": 327.1}
+{"endpoint": "forecast", "concurrency": 8, "duration_s": 15.4, "requests": 163, "errors": 0, "status_counts": {"200": 163}, "rps": 10.6, "p50_ms": 318.5, "p95_ms": 2091.6, "p99_ms": 2599.0, "mean_ms": 748.0}
+DONE

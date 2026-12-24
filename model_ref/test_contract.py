@@ -1,10 +1,11 @@
 import json
 import math
+import os
 import time
 import urllib.error
 import urllib.request
 
-BASE = "http://127.0.0.1:8091"
+BASE = os.environ.get("TARGET_BASE", "http://127.0.0.1:8091")
 
 
 def req(method, path, body=None, raw=None):
@@ -107,8 +108,10 @@ s, b = req("POST", "/forecast", {"context": [1.0] * 10})
 check("forecast wrong length 400", s, b, 400)
 s, b = req("POST", "/forecast", {})
 check("forecast empty 422", s, b, 422)
+s, b = req("GET", "/metadata")
+db_enabled = b.get("feature_store_enabled", False)
 s, b = req("POST", "/forecast", {"entity_id": "x"})
-check("forecast no db 503", s, b, 503)
+check("forecast unknown entity (404 with db / 503 without)", s, b, 404 if db_enabled else 503)
 
 print(f"\n{sum(checks)}/{len(checks)} passed")
 raise SystemExit(0 if all(checks) else 1)
