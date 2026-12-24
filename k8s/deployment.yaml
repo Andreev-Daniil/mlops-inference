@@ -25,25 +25,17 @@ spec:
             - configMapRef:
                 name: inference-config
           env:
-            - name: DB_HOST
+            - name: REDIS_HOST
               value: "feature-db"
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_NAME
+            - name: REDIS_PORT
+              value: "6379"
+            - name: FEATURE_KEY
+              value: "features"
+            - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: inference-db
-                  key: POSTGRES_DB
-            - name: DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: inference-db
-                  key: POSTGRES_USER
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: inference-db
-                  key: POSTGRES_PASSWORD
+                  key: password
           resources:
             requests:
               cpu: 100m

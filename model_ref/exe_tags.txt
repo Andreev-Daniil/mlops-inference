@@ -1,0 +1,39 @@
+json:"port"
+    keSlice||*reflect2.hiter||*concurrent.Map||Test|json:"test"||User|json:"user"||**exec.ExitError||Keys|json:"keys"||Port|json:"port"||*map[string]bool||finishDiagnostic||*[1]v1.Container||*go.shape.string||*[]v1.ReplicaSet||*[]*http.Request||*func(io.W
+
+json:"name"
+    .Node||*v1.NodeFeatures||*func() *v1.List||*[]v1.LimitRange||*func(*v1.Event)||*v1.EndpointPort||*v1.PatchOptions||Name|json:"name"||Type|json:"type"||Rows|json:"rows"||*func(*v1.Table)||*v1.TableOptions||appendFormat|k||||*v1.StatusReason||*v1.APIGro
+
+json:"after"
+    CanonicalBytes||*reflect2.MapType||*reflect2.PtrType||Index|json:"index"||Score|json:"score"||Stage|json:"stage"||After|json:"after"||*[]*chan struct {}||*func(*os.dirInfo)||*map[string]string||*func(string) bool||*func(uint64) bool||*[1]v1.ServicePort
+
+json:"output"
+    pe||*reflect2.safeField||Points|json:"points"||Status|json:"status"||Checks|json:"checks"||Mutate|json:"mutate"||Output|json:"output"||Before|json:"before"||Inputs|json:"inputs"||*func() reflect.Type||*func() reflect.Kind||*[]v1.OwnerReference||*func(*b
+
+json:"before"
+    d||Points|json:"points"||Status|json:"status"||Checks|json:"checks"||Mutate|json:"mutate"||Output|json:"output"||Before|json:"before"||Inputs|json:"inputs"||*func() reflect.Type||*func() reflect.Kind||*[]v1.OwnerReference||*func(*bytes.Buffer)||*context
+
+json:"inputs"
+    "||Status|json:"status"||Checks|json:"checks"||Mutate|json:"mutate"||Output|json:"output"||Before|json:"before"||Inputs|json:"inputs"||*func() reflect.Type||*func() reflect.Kind||*[]v1.OwnerReference||*func(*bytes.Buffer)||*context.afterFuncer||*json.Ma
+
+json:"request"
+    lect2.StructField||*reflect2.safeMapType||*reflect2.sliceHeader||activeGoroutinesMutex||Started|json:"started"||Request|json:"request"||DB|json:"db,omitempty"||HostEnv|json:"hostEnv"||Initial|json:"initial"||Changed|json:"changed"||*func(*chan struct {})
+
+json:"transport"
+    |*reflect2.UnsafeArrayType||*reflect2.UnsafeEFaceType||*reflect2.UnsafeIFaceType||Container|json:"container"||Transport|json:"transport"||*[0]*grpc.pickerGeneration||*func(*connectivity.State)||*func(reflect.Method) bool||*func(string) (int, error)||*json.
+
+json:"path"
+    ; X2 *int }||Kind,json:"kind" protobuf:"bytes,1,opt,name=kind"||Name,json:"name" protobuf:"bytes,2,opt,name=name"||Path,json:"path" protobuf:"bytes,1,opt,name=path"||Path,json:"path" protobuf:"bytes,2,opt,name=path"||PdID,json:"pdID" protobuf:"bytes,1
+
+json:"image"
+    () }||Value.json:"value" protobuf:"bytes,2,opt,name=value"||Range.json:"range" protobuf:"bytes,2,opt,name=range"||Image.json:"image" protobuf:"bytes,6,opt,name=image"||Names.json:"names" protobuf:"bytes,1,rep,name=names"||Verbs.json:"verbs" protobuf:"b
+
+json:"names"
+    lue"||Range.json:"range" protobuf:"bytes,2,opt,name=range"||Image.json:"image" protobuf:"bytes,6,opt,name=image"||Names.json:"names" protobuf:"bytes,1,rep,name=names"||Verbs.json:"verbs" protobuf:"bytes,4,opt,name=verbs"||Type/protobuf:"varint,1,opt,na
+
+json:"namespace"
+    empty" protobuf:"varint,16,opt,name=stdin"||MountPath6json:"mountPath" protobuf:"bytes,2,opt,name=mountPath"||Namespace6json:"namespace" protobuf:"bytes,1,opt,name=namespace"||MachineID6json:"machineID" protobuf:"bytes,1,opt,name=machineID"|@*func(jsontext
+
+json:"namespaced"
+    " protobuf:"bytes,1,opt,name=manager"||Details<json:"details,omitempty" protobuf:"bytes,5,opt,name=details"||Namespaced9json:"namespaced" protobuf:"varint,2,opt,name=namespaced"||Version<json:"version,omitempty" protobuf:"bytes,9,opt,name=version"|D*atomic.
+

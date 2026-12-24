@@ -1,0 +1,59 @@
+{
+  "user": "andrn",
+  "index": "",
+  "run": "7b38a77e6089be8db8dcbe82",
+  "started": "2026-12-24T18:34:03.2945032Z",
+  "score": 6,
+  "max": 13,
+  "stage": "finished",
+  "checks": [
+    {
+      "test": "deployment",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "service",
+      "points": 0,
+      "max": 2,
+      "status": "INFRA"
+    },
+    {
+      "test": "probes",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "pvc",
+      "points": 0,
+      "max": 2,
+      "status": "INFRA"
+    },
+    {
+      "test": "config",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "update",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    },
+    {
+      "test": "database",
+      "points": 0,
+      "max": 1,
+      "status": "FAIL"
+    },
+    {
+      "test": "hpa",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    }
+  ]
+}

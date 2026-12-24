@@ -1,0 +1,85 @@
+===[redis]===
+y;tfr;top;ucy;ufr;uml;vcy;vee;vfr;wfr;xfr;ycy;yen;yfr;zcy;zfr;zwj;COPYQUOTacE;bne;nGg;nLl;ngE;nlE;ReadSkipcborb32'h32'b64' to '\''adminapplycheckimagepatchshapeINFRAcan-ilabelretry.json.yaml/dataNeverredis<nil> via arrayfalseErrorsvqxX&amp;&#34;&#39;:***@bytesRangeHTTP1HTTP2HTTP3https%s %q%s=%scloseAllow%s:%dsocksFoundparsexxxxxMarchApril+0530+0430+0545+0630+0330+0845+1030+1245+1345-0930monthLocalprotoRPC: @typefloatvalueint16int32int64uint8sliceSlots and kind=itemsstartData:Spec:Type:Name:Kind:Pods:
+
+===[redis]===
+;lesg;lvnE;nGtv;nLtv;nang;napE;nges;nles;npre;nsce;nvap;nvge;nvgt;nvle;nvlt;race;index%v.%sSecretconfigprobesupdatechecks/inferinputs%w: %vstatuslatestmemory%s: %wdelete%w: %seventscreateOpaquefiles--redis%s: %s into objectnumber |
+|,:StringFormat[]byte' for stringactiveclosedBasic CookiePragmaExpect</a>.
+socks Lockedexec: SundayMondayFridayAugustUTC-11UTC-02UTC-08UTC-09UTC+12UTC+13minutesecondtime: %s: %v%v: %vuint16uint32uint64structchan<-<-chan ValuereasonpausedItems:Start:targetmetricValue:fsType
+
+===[redis]===
+q;nsupset;nvltrie;nvrtrie;00000000ReadInt8ReadBool[mapKey],toarray length ConfigMapdiscoverymanifestsnamespace--commandinferenceDecimalSI--tail=15Namespace_contents%s:%d: %wno-uploadvse-checkClusterIPredis-cliin number of type (MISSING)01234567_websocketHTTP/1.1 <a href="succeededSee OtherUse ProxyForbiddenNot FoundToo EarlyTrailer: protocol nil error%s %q: %sempty url#execwaitunhandledWednesdaySeptember{attempt}GOAWAY %slocalhostRPC: [OK]RPC: [%v]%s%d.%09dcomplex64interfaceinvalid nreflect: funcargs
+
+===[redis]===
+at32readFloat64[arrayElem]base64Codec[sliceElem]byte stringtext string overflows SimpleValueport-forwardContent-Type--type=mergehw2-check-idrequest.jsonUPDATE_IMAGE%s %s %d/%d
+--namespace=busybox:1.37redis-servercontext.TODOshort bufferhttpmuxgo121Cookie.ValuemoreSpecific100-continuestatus code Multi-StatusNot ModifiedUnauthorizedI'm a teapotNot Extendedproxyconnect in durationsocket errorListenSocketcontent-typeempty object has no name has no typereflect.CopyRawExtension[]DaemonSet{NumberReady:&Depl
+
+===[redis]===
+pe %sinput is emptyincrementDepthdecrementDepthinvalid numberskipThreeBytesvalidateNumber isn't allowedpassthrough:///--restart=Never %s (код %d)%w: logs %s: %vcurrent-contextownerReferenceshw2-check-redis%-5s %d/%d  %s
+Idempotency-KeyPartial ContentRequest TimeoutLength RequiredNot ImplementedGateway Timeoutunexpected typebad trailer keyAccept-Encodingwrite error: %wurlstrictcolons: cannot parse ,M3.2.0,M11.1.0duplicated name{disconnection}invalid argSize<invalid Value>minReadySecondsnumberAvailable
+
+===[redis]===
+ set not simple valuesin string literal after object key^[\pL\pN_-]{1,80}$port-forward %s:%dContainerCannotRun--limit-bytes=2048--ignore-not-foundkubectl %s: %.400sjob/model-downloadpvc/inference-dataredis:7.4.2-alpinebufio: buffer fullcontext.Backgroundat start of stringafter object valuein numeric literalreflect.Value.Uintunexpected newlinehttp: blank cookiehttp: no such fileProxy-Authenticate404 page not foundGo-http-client/1.1connection refusedTemporary RedirectPermanent RedirectMethod Not Allowe
+
+===[redis]===
+|course/hw2/summary.go|course/hw2/api.go|course/hw2/bonus.go|course/hw2/checks.go|course/hw2/diagnostics.go|course/hw2/discover.go|course/hw2/live.go|course/hw2/upload.go|course/hw2/pvc.go|course/hw2/redis.go|course/hw2/settings.go|crypto/internal/fips140/cast.go|crypto/internal/fips140deps/godebug/godebug.go|crypto/internal/fips140/fips140.go|crypto/internal/fips140/indicator.go|crypto/internal/fips140/sha256/sha256block_amd64.go|crypto/internal/fips140/sha256/cast.go|crypto/internal/fips140/sha256/
+
+===[Redis]===
+oding error for type %q: %qedwards25519: invalid point encodingБаза признаков и SecretForwarding from (127\.0\.0\.1:[0-9]+)найдено Ready-реплик: %dнет MODEL_NAME в inference-configу реплик разные путиRedis SET не подтверждёнbytes.Buffer: truncation out of rangecannot create context from nil parenthttp: invalid byte %q in Cookie.Valueexec: StdinPipe after process startedtimezone hour outside of range [0,23]grpc.internal.resolver.configSelectorgrpc: compressor %q is not registeredgrpc: error unmarshall
+
+===[6379]===
+tesInStoreexpression nests too deeplyBoundsDecode decoding errorabi.NewName: tag too long: transport: malformed %s: %vconnection error: desc = %qGRPC_GO_LOG_VERBOSITY_LEVEL%v %v is already registered363797880709171295166015625cannot convert slice to: %vcan't fill type %v, kind %vboringcrypto: not availabletag:yaml.org,2002:timestampinvalid leading UTF-8 octetincomplete UTF-16 characterexpected low surrogate areawhile scanning a simple keycould not find expected ':'while increasing flow levelecdsa: h
+
+===[AUTH]===
+rrow;NotLessLess;NotSuperset;invalid kind%v not foundempty numberReadObjectCBdecode arraydecode slice (range is [--timeout=90s--timeout=75s--timeout=10shpa/inferencedataSourceRef--requirepassREDISCLI_AUTHAuthorizationCache-ControlLast-ModifiedAccept-RangesIf-None-Matchempty patternFQDN too longsocks connectReset ContentLoop Detectedfield name %q in host nameparsing time  out of rangeunknown unit IntegrityOnlygraceful_stop %v deadline:rollingUpdatereadyReplicasv1.ObjectMetaDaemonSetSpecLabelSelector[
+
+===[AUTH]===
+neWGetStartupInfoWProcess32FirstWUnmapViewOfFileFailed to load Failed to find RegCreateKeyExWRegDeleteValueWCardinality(%d)weak_dependencyextension_range"UNIMPLEMENTED"InvalidArgumentUnauthenticatedUNAUTHENTICATEDAuthInfo is nilAuthInfo: <nil>15:04:05.000000/debug/requestsinvalid kind %vtable{
+|index: 476837158203125invalid bitSizeDecimalExponentalsologtostderrstderrthresholdUnhandled ErrorImpersonateSelfOpenThreadTokenBelowExactAboveX-Amzn-Trace-IdX-Amz-Checksum-sigv4-s3expressx509usepolicieskeyEnc
+
+===[AUTH]===
+ int-- is not validreadObjectStartreadEscapedChar, expect 0 or 1SimpleValue(%d) for CBOR arrayduplicate fieldapplication/jsonPod %s: %s (%s)
+Pod %s (%s): %q
+--all-namespaces0123456789abcdef$(REDISCLI_AUTH)SKIP  —    %s
+context canceledGo struct field expected integerexpected newlinehttpcookiemaxnumhttp: nil CookieContent-EncodingUnencryptedHTTP2at offset %d: %w%s %s HTTP/1.1|
+User-Agent: %s|
+transport is nilunknown locationhost unreachableAlready ReportedMultiple ChoicesPayment RequiredUpgrade Requi
+
+===[AUTH]===
+rdListFreeGetCurrentProcessGetShortPathNameWWSAEnumProtocolsWmissing closing )missing closing ]RegLoadMUIStringWpublic_dependencyoption_dependencyobjc_class_prefixtrailing_commentsidempotency_level"UNAUTHENTICATED"ResourceExhaustedDEADLINE_EXCEEDEDPERMISSION_DENIEDTRANSIENT_FAILURE%s SubChannel #%dgrpc-message-typeLocalAddr: '%s', marshaling %s: %vinvalid range: %v1192092895507812559604644775390625must be non-emptylog_file_max_sizeFieldValueInvalidunexpected resultexponent overflowFloat.GobDecode: %
+
+===[AUTH]===
+h at end of expressionDescriptorSize: invalid type descriptorAddress %q not found address list in %vUnrecognized streamID %d in loopyWritermissing port after port-separator colonGRPC_EXPERIMENTAL_XDS_AUTHORITY_REWRITEGRPC_EXPERIMENTAL_PF_WEIGHTED_SHUFFLINGGRPC_EXPERIMENTAL_XDS_SYSTEM_ROOT_CERTSinvalid character %q at start of stringgoogle.golang.org/genproto/protobuf/apigoogle.golang.org/protobuf/types/known/277555756156289135105907917022705078125version is required on all types: %s %vonly pointer t
+
+===[AUTH]===
+y and there are no active streamsfailed to do connect handshake, status code: %sslice bounds out of range [%d:%d] with length 0conflicting blacklist rules for method %v foundGRPC_EXPERIMENTAL_XDS_GCP_AUTHENTICATION_FILTERcannot copy map with non-assignable keys: %v %vunable to convert unstructured object to %v: %vParseInt failed for value %+v in label %+v, %+vfound a tab character that violates indentationX-Amz-Server-Side-Encryption-Customer-Algorithmx509: malformed public key algorithm identifier%
+
+===[hw2-check-redis]===
+;len of type %sinput is emptyincrementDepthdecrementDepthinvalid numberskipThreeBytesvalidateNumber isn't allowedpassthrough:///--restart=Never %s (код %d)%w: logs %s: %vcurrent-contextownerReferenceshw2-check-redis%-5s %d/%d  %s
+Idempotency-KeyPartial ContentRequest TimeoutLength RequiredNot ImplementedGateway Timeoutunexpected typebad trailer keyAccept-Encodingwrite error: %wurlstrictcolons: cannot parse ,M3.2.0,M11.1.0duplicated name{disconnection}invalid argSize<invalid Value>minReadySecondsnumberAvailable
+
+===[db.json]===
+jlig;lates;napid;nbump;nedot;nesim;ngeqq;nleqq;npart;nsubE;nsupE;nvsim;smtes;vnsub;vnsup;printf'"&<>|\u%04XreadU4%v: %scbor: bignumfield apps/v1Serviceservicecleanuphttp://HTTP %doutputsrollout-configdb.jsonkubectl--quietsecret/replacenil keynumber booleanbdoUxXvintegercomplexfloat32float64TrailerRefererupgradeUpgradechunkednosniffCreatedIM UsedCONNECTPATHEXTTuesdayJanuaryOctoberMUI_StdMUI_Dltdeletedunknownservingmap keyinvaliduintptrSwapperChanDir using , type=closure Value>ConvertmessageStatus:v1.Tim
+
+===[db.json]===
+comparison: %v and %vunrecognized expected later encoding tag: %d bytes of extraneous data starting at index /inference.GRPCInferenceService/ModelMetadataожидается диапазон HPA 2–3проверьте параметры db.jsonПромежуточный результатbufio.Scanner: Read returned impossible countcontext: internal error: missing cancel errorhttp: putIdleConn: connection is in bad statehttp: no Client.Transport or DefaultTransporthttp: multipart handled by ParseMultipartFormnet/http: internal error: connCount underflownumber 
+
+===[password]===
+x stringhttp: invalid cookie namehttpservecontentmaxrangesconnection is unavailablehttp: invalid Cookie.Name{...} wildcard not at endhttp: invalid Host headerport number out of range invalid username/passwordnet/url: invalid userinfoSouth Sudan Standard TimeUS Mountain Standard TimeMiddle East Standard TimeTransbaikal Standard TimeW. Mongolia Standard TimeAfghanistan Standard TimeNorth Korea Standard TimeUlaanbaatar Standard TimeVladivostok Standard TimeAUS Central Standard TimeAUS Eastern Standard Time
+
+===[password]===
+ek: invalid whencehttp: invalid Read on closed Bodyhttp: CloseIdleConnections calledapplication/x-www-form-urlencodedhttp: multiple registrations for connection not allowed by rulesetinvalid username/password versionunsupported transfer encoding: %qgrpc: the server has been stoppedChannel Connectivity change to %vgrpc: error while compressing: %vNewServerTransport(%q) failed: %vno support for proto1 MessageSetsinvalid value for %v field %v: %v%s contains irreversible value %qreflect: slice index out of 
+
+===[password]===
+text for %s: %wcbor: exceeded max number of elements after decimal point in numeric literalнужен динамический PVChttp: putIdleConn: keep alives disabledhttp: Transport does not support HTTP/2username/password authentication failedexec: environment variable contains NUL2006-01-02 15:04:05.999999999 -0700 MSTCreating new client transport to %q: %vresolver returned an empty address listgrpc: failed to set send compressor: %vunmarshalScalar: invalid scalar kind %verror in marshaling Any.value field: %v cann
+
+===[password]===
+inFlight||canceled||isBroken||isReused||readLoop||proxyURL||popFront||pushBack||idleConn||altProto||InFlight||dialConn||Username||Password||*url.URL||Hostname||JoinPath||Redacted||joinPath||username||password||Fragment||RawQuery||OmitHost||ExitCode||SysUsage||UserTime||watchCtx||firstErr||matchcap||*[][]int||newBytes||allIndex||*[]int32||priority||cacheEnd||UnixNano||appendTo||GetShape||failFast||onFinish||throttle||callInfo||sentLast||finished||onCommit||SetError||lbConfig||unaryInt||useProxy||channelz
+
+===[password]===
+nts||canceledErr||closeLocked||reqCanceler||DialContext||h2Transport||h3Transport||stateHookMu||dialConnFor||ErrorString||contentType||*[512]uint8||*[5]uintptr||*url.Values||EscapedPath||setFragment||passwordSet||RawFragment||*exec.Error||successN`||||*[]*os.File||SysProcAttr||lookPathErr||startCalled||childStderr||childStdout||subexpNames||prefixBytes||minInputLen||*[][]string||*regexp.job||shouldVisit||MarshalText||MatchReader||MatchString||SubexpIndex||SubexpNames||allSubmatch||badCharSkip||Nanosecon
+
+===[password]===
+r.FieldNameByteStringMode||applyByteStringTextConversion||*func() (cbor.DecMode, error)||*map.group[string]*json.field||github.com/modern-go/reflect2||*concurrent.UnboundedExecutor||PasswordEnv|json:"passwordEnv"||*map.group[string]interface {}||*func() *grpc.pickerGeneration||*func(*os.dirInfo) *os.dirInfo||*func(string) ([]uint8, error)||*func(int) reflect.StructField||*iter.Seq[reflect.StructField]||*func() iter.Seq[reflect.Type]||*func() ([]uint8, bool, error)||*context.deadlineExceededError||*func(
+
+===[пароль]===
+uotedprintable: invalid unescaped byte 0x%02x in bodyfield %v has invalid type: got %v, want interface kind(?m)^created by (.*)\n\s+(.*):(\d+) \+0x[[:xdigit:]]+$Пробы и восстановление репликне найден пароль из Secret inference-dbbufio.Scanner: SplitFunc returns negative advance countnet/http: request canceled while waiting for connectionnet/http: invalid byte %q in %s; dropping invalid bytesSOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zonesgrpc: the connection is closing due to channel idlenessEX

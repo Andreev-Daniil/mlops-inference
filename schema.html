@@ -1,0 +1,273 @@
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 1000px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2.2rem; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: .3rem; }
+  code, pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86rem; }
+  pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  .muted { opacity: .75; font-size: .88rem; }
+  .diagram { overflow-x: auto; margin: 12px 0; }
+  svg { max-width: 100%; height: auto; display: block; }
+  svg text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .box { fill: rgba(74,158,218,.12); stroke: #4a9eda; stroke-width: 1.5; rx: 8; }
+  .box2 { fill: rgba(46,158,91,.12); stroke: #2e9e5b; stroke-width: 1.5; }
+  .box3 { fill: rgba(218,165,74,.14); stroke: #daa54a; stroke-width: 1.5; }
+  .box4 { fill: rgba(158,74,218,.12); stroke: #9e4ada; stroke-width: 1.5; }
+  .lbl { font-size: 13px; fill: currentColor; }
+  .lbl-sm { font-size: 11px; fill: currentColor; opacity: .8; }
+  .lbl-b { font-size: 13px; font-weight: 600; fill: currentColor; }
+  .arr { stroke: #4a9eda; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+  .arr-g { stroke: #2e9e5b; stroke-width: 1.8; fill: none; marker-end: url(#arrowG); }
+  .arr-o { stroke: #daa54a; stroke-width: 1.8; fill: none; marker-end: url(#arrowO); }
+  .arr-d { stroke: #9e4ada; stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrowP); }
+  .edge-lbl { font-size: 11px; fill: currentColor; opacity: .85; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid rgba(128,128,128,.35); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: rgba(128,128,128,.12); }
+  .scroll { overflow-x: auto; }
+</style>
+
+<h1>Как устроен проект: Timestral-5M inference в Kubernetes</h1>
+<p class="muted">Сервис прогнозирования временных рядов (модель Mistral Timestral-5M, ONNX 21 МБ) с контрактом KServe Open Inference Protocol v2, развёрнутый в Kubernetes и публикуемый через GitHub Actions в GHCR.</p>
+
+<h2>1. Общая архитектура</h2>
+<div class="diagram">
+<svg viewBox="0 0 960 620" role="img" aria-label="Архитектура проекта">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#4a9eda"/></marker>
+    <marker id="arrowG" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#2e9e5b"/></marker>
+    <marker id="arrowO" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#daa54a"/></marker>
+    <marker id="arrowP" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 z" fill="#9e4ada"/></marker>
+  </defs>
+
+  <!-- внешние источники -->
+  <rect x="20" y="20" width="200" height="64" rx="8" class="box3"/>
+  <text x="120" y="45" text-anchor="middle" class="lbl-b">HuggingFace</text>
+  <text x="120" y="63" text-anchor="middle" class="lbl-sm">onnx-community/Timestral-5M-ONNX</text>
+
+  <rect x="740" y="20" width="200" height="64" rx="8" class="box4"/>
+  <text x="840" y="45" text-anchor="middle" class="lbl-b">GHCR (публичный)</text>
+  <text x="840" y="63" text-anchor="middle" class="lbl-sm">ghcr.io/…/mlops-inference:v1|v2</text>
+
+  <!-- граница кластера -->
+  <rect x="20" y="120" width="920" height="430" rx="12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5"/>
+  <text x="36" y="144" class="lbl-b">Kubernetes · namespace hw2 (Docker Desktop)</text>
+
+  <!-- Job -->
+  <rect x="50" y="170" width="180" height="70" rx="8" class="box3"/>
+  <text x="140" y="196" text-anchor="middle" class="lbl-b">Job model-download</text>
+  <text x="140" y="214" text-anchor="middle" class="lbl-sm">скачивает model.onnx</text>
+  <text x="140" y="228" text-anchor="middle" class="lbl-sm">один раз при развёртывании</text>
+
+  <!-- PVC -->
+  <rect x="50" y="290" width="180" height="70" rx="8" class="box3"/>
+  <text x="140" y="316" text-anchor="middle" class="lbl-b">PVC inference-data</text>
+  <text x="140" y="334" text-anchor="middle" class="lbl-sm">/data/model.onnx (21 МБ)</text>
+  <text x="140" y="348" text-anchor="middle" class="lbl-sm">+ download_info.json</text>
+
+  <!-- ConfigMap / Secret -->
+  <rect x="290" y="170" width="180" height="62" rx="8" class="box2"/>
+  <text x="380" y="194" text-anchor="middle" class="lbl-b">ConfigMap inference-config</text>
+  <text x="380" y="212" text-anchor="middle" class="lbl-sm">MODEL_NAME · MODEL_PATH</text>
+
+  <rect x="500" y="170" width="180" height="62" rx="8" class="box2"/>
+  <text x="590" y="194" text-anchor="middle" class="lbl-b">Secret inference-db</text>
+  <text x="590" y="212" text-anchor="middle" class="lbl-sm">POSTGRES_USER/PASSWORD/DB</text>
+
+  <!-- Deployment -->
+  <rect x="290" y="270" width="390" height="150" rx="10" class="box"/>
+  <text x="485" y="294" text-anchor="middle" class="lbl-b">Deployment inference · 2 реплики (HPA: 2–3)</text>
+  <rect x="310" y="308" width="165" height="96" rx="8" class="box"/>
+  <text x="392" y="330" text-anchor="middle" class="lbl-b">Pod 1</text>
+  <text x="392" y="348" text-anchor="middle" class="lbl-sm">FastAPI + uvicorn :8000</text>
+  <text x="392" y="362" text-anchor="middle" class="lbl-sm">onnx.reference (numpy)</text>
+  <text x="392" y="376" text-anchor="middle" class="lbl-sm">/data readOnly</text>
+  <text x="392" y="390" text-anchor="middle" class="lbl-sm">readiness /v2/health/ready</text>
+  <rect x="495" y="308" width="165" height="96" rx="8" class="box"/>
+  <text x="577" y="330" text-anchor="middle" class="lbl-b">Pod 2</text>
+  <text x="577" y="348" text-anchor="middle" class="lbl-sm">FastAPI + uvicorn :8000</text>
+  <text x="577" y="362" text-anchor="middle" class="lbl-sm">onnx.reference (numpy)</text>
+  <text x="577" y="376" text-anchor="middle" class="lbl-sm">/data readOnly</text>
+  <text x="577" y="390" text-anchor="middle" class="lbl-sm">liveness /v2/health/live</text>
+
+  <!-- Postgres -->
+  <rect x="740" y="270" width="180" height="110" rx="8" class="box2"/>
+  <text x="830" y="296" text-anchor="middle" class="lbl-b">Postgres feature-db</text>
+  <text x="830" y="314" text-anchor="middle" class="lbl-sm">таблица features:</text>
+  <text x="830" y="328" text-anchor="middle" class="lbl-sm">series-sine, series-trend</text>
+  <text x="830" y="342" text-anchor="middle" class="lbl-sm">(контексты по 512 точек)</text>
+  <text x="830" y="360" text-anchor="middle" class="lbl-sm">MD5-auth, сид из ConfigMap</text>
+
+  <!-- Service -->
+  <rect x="290" y="460" width="230" height="64" rx="8" class="box"/>
+  <text x="405" y="486" text-anchor="middle" class="lbl-b">Service inference (ClusterIP)</text>
+  <text x="405" y="504" text-anchor="middle" class="lbl-sm">80 → 8000 · DNS inference.hw2.svc</text>
+
+  <!-- HPA + metrics -->
+  <rect x="560" y="460" width="200" height="64" rx="8" class="box4"/>
+  <text x="660" y="486" text-anchor="middle" class="lbl-b">HPA inference</text>
+  <text x="660" y="504" text-anchor="middle" class="lbl-sm">CPU 50% · min 2 · max 3</text>
+
+  <rect x="790" y="460" width="130" height="64" rx="8" class="box4"/>
+  <text x="855" y="486" text-anchor="middle" class="lbl-b">metrics-server</text>
+  <text x="855" y="504" text-anchor="middle" class="lbl-sm">CPU Pod'ов</text>
+
+  <!-- клиент -->
+  <rect x="20" y="565" width="430" height="46" rx="8" class="box"/>
+  <text x="235" y="585" text-anchor="middle" class="lbl-b">Клиент: kubectl port-forward → 127.0.0.1:8090</text>
+  <text x="235" y="601" text-anchor="middle" class="lbl-sm">или любой Pod кластера → http://inference.hw2.svc.cluster.local</text>
+
+  <!-- стрелки -->
+  <path d="M120,84 L120,170" class="arr-o"/>
+  <text x="128" y="130" class="edge-lbl">HTTPS, model.onnx</text>
+
+  <path d="M140,240 L140,290" class="arr-o"/>
+  <text x="148" y="270" class="edge-lbl">запись на том</text>
+
+  <path d="M230,325 L290,350" class="arr-o"/>
+  <text x="236" y="318" class="edge-lbl">readOnly mount</text>
+
+  <path d="M380,232 L380,270" class="arr-g"/>
+  <text x="388" y="256" class="edge-lbl">envFrom</text>
+
+  <path d="M590,232 L590,270" class="arr-g"/>
+  <text x="598" y="256" class="edge-lbl">DB_* env</text>
+
+  <path d="M680,340 L740,330" class="arr-g"/>
+  <text x="686" y="322" class="edge-lbl">app/pg.py (stdlib, MD5)</text>
+
+  <path d="M485,420 L430,460" class="arr"/>
+  <text x="452" y="444" class="edge-lbl">selector app=inference</text>
+
+  <path d="M855,460 L760,492" class="arr-d"/>
+  <text x="790" y="452" class="edge-lbl">метрики</text>
+
+  <path d="M560,492 L520,492" class="arr-d"/>
+  <text x="524" y="484" class="edge-lbl">scale</text>
+
+  <path d="M235,565 L330,524" class="arr"/>
+  <text x="240" y="548" class="edge-lbl">HTTP :8090→80</text>
+
+  <path d="M840,84 L840,120 L660,120 L660,270" class="arr-d"/>
+  <text x="700" y="112" class="edge-lbl">pull образа :v1/:v2 (IfNotPresent)</text>
+</svg>
+</div>
+<p class="muted">Жёлтое — путь модели (HF → Job → PVC → реплики), зелёное — конфигурация и база, синее — трафик запросов, фиолетовый пунктир — управление (образы, метрики, масштабирование).</p>
+
+<h2>2. Путь запроса</h2>
+<div class="diagram">
+<svg viewBox="0 0 960 400" role="img" aria-label="Потоки запросов">
+  <rect x="20" y="20" width="180" height="60" rx="8" class="box"/>
+  <text x="110" y="45" text-anchor="middle" class="lbl-b">Клиент</text>
+  <text x="110" y="62" text-anchor="middle" class="lbl-sm">JSON по HTTP</text>
+
+  <rect x="260" y="20" width="220" height="60" rx="8" class="box"/>
+  <text x="370" y="45" text-anchor="middle" class="lbl-b">FastAPI (app/main.py)</text>
+  <text x="370" y="62" text-anchor="middle" class="lbl-sm">роутинг + валидация</text>
+
+  <!-- OIP ветка -->
+  <rect x="260" y="140" width="220" height="86" rx="8" class="box"/>
+  <text x="370" y="163" text-anchor="middle" class="lbl-b">POST /v2/models/…/infer</text>
+  <text x="370" y="181" text-anchor="middle" class="lbl-sm">проверка name/datatype/shape/data</text>
+  <text x="370" y="195" text-anchor="middle" class="lbl-sm">ошибка → 400 {"error": …}</text>
+  <text x="370" y="209" text-anchor="middle" class="lbl-sm">неизвестная модель → 404</text>
+
+  <rect x="560" y="140" width="180" height="86" rx="8" class="box3"/>
+  <text x="650" y="163" text-anchor="middle" class="lbl-b">onnx.reference</text>
+  <text x="650" y="181" text-anchor="middle" class="lbl-sm">граф Timestral (opset 18)</text>
+  <text x="650" y="195" text-anchor="middle" class="lbl-sm">~0.1 CPU·с / запрос</text>
+  <text x="650" y="209" text-anchor="middle" class="lbl-sm">1 поток (OPENBLAS=1)</text>
+
+  <rect x="800" y="140" width="140" height="86" rx="8" class="box"/>
+  <text x="870" y="163" text-anchor="middle" class="lbl-b">Ответ OIP</text>
+  <text x="870" y="181" text-anchor="middle" class="lbl-sm">preds [R,32,21]</text>
+  <text x="870" y="195" text-anchor="middle" class="lbl-sm">квантили в</text>
+  <text x="870" y="209" text-anchor="middle" class="lbl-sm">норм. пространстве</text>
+
+  <!-- forecast ветка -->
+  <rect x="260" y="280" width="220" height="86" rx="8" class="box2"/>
+  <text x="370" y="303" text-anchor="middle" class="lbl-b">POST /forecast</text>
+  <text x="370" y="321" text-anchor="middle" class="lbl-sm">{"context": […512]} или</text>
+  <text x="370" y="335" text-anchor="middle" class="lbl-sm">{"entity_id": "series-sine"}</text>
+  <text x="370" y="349" text-anchor="middle" class="lbl-sm">entity_id → SELECT из Postgres</text>
+
+  <rect x="560" y="280" width="180" height="86" rx="8" class="box3"/>
+  <text x="650" y="303" text-anchor="middle" class="lbl-b">numpy-препроцессинг</text>
+  <text x="650" y="321" text-anchor="middle" class="lbl-sm">каузальные статистики (f64)</text>
+  <text x="650" y="335" text-anchor="middle" class="lbl-sm">asinh, маски, positions</text>
+  <text x="650" y="349" text-anchor="middle" class="lbl-sm">строки [x, −x]</text>
+
+  <rect x="800" y="280" width="140" height="86" rx="8" class="box2"/>
+  <text x="870" y="303" text-anchor="middle" class="lbl-b">Постобработка</text>
+  <text x="870" y="321" text-anchor="middle" class="lbl-sm">sinh·scale+loc, cap,</text>
+  <text x="870" y="335" text-anchor="middle" class="lbl-sm">symmetric average,</text>
+  <text x="870" y="349" text-anchor="middle" class="lbl-sm">clip ≥ 0 → медиана</text>
+
+  <path d="M200,50 L260,50" class="arr"/>
+  <path d="M370,80 L370,140" class="arr"/>
+  <path d="M370,80 L330,80 L330,280" class="arr-g"/>
+  <path d="M480,183 L560,183" class="arr"/>
+  <path d="M740,183 L800,183" class="arr"/>
+  <path d="M480,323 L560,323" class="arr-g"/>
+  <path d="M650,280 L650,226" class="arr-o"/>
+  <text x="658" y="256" class="edge-lbl">тот же граф</text>
+  <path d="M740,323 L800,323" class="arr-g"/>
+</svg>
+</div>
+<p><b>Два уровня:</b> OIP <code>/infer</code> — «чистый» тензорный контракт для fuzzing/совместимости (вход уже нормализован, выход в нормализованном пространстве). <code>/forecast</code> — полный конвейер Timestral: контекст в исходном масштабе (из запроса или из базы признаков) → квантили и медиана в исходном масштабе. Препроцессинг портирован на numpy из upstream <code>mistralai/timestral</code> (Apache-2.0), точность проверена: MAE 0.125 на синусоиде с амплитудой 10.</p>
+
+<h2>3. CI/CD и поставка образа</h2>
+<div class="diagram">
+<svg viewBox="0 0 960 210" role="img" aria-label="CI/CD">
+  <rect x="20" y="60" width="170" height="80" rx="8" class="box4"/>
+  <text x="105" y="88" text-anchor="middle" class="lbl-b">git push main</text>
+  <text x="105" y="106" text-anchor="middle" class="lbl-sm">github.com/Andreev-Daniil/</text>
+  <text x="105" y="120" text-anchor="middle" class="lbl-sm">mlops-inference</text>
+
+  <rect x="250" y="60" width="200" height="80" rx="8" class="box4"/>
+  <text x="350" y="88" text-anchor="middle" class="lbl-b">GitHub Actions</text>
+  <text x="350" y="106" text-anchor="middle" class="lbl-sm">buildx · matrix [v1, v2]</text>
+  <text x="350" y="120" text-anchor="middle" class="lbl-sm">ARG IMAGE_VERSION → ENV</text>
+
+  <rect x="510" y="60" width="190" height="80" rx="8" class="box4"/>
+  <text x="605" y="88" text-anchor="middle" class="lbl-b">SBOM + provenance</text>
+  <text x="605" y="106" text-anchor="middle" class="lbl-sm">SPDX-аттестации в registry</text>
+  <text x="605" y="120" text-anchor="middle" class="lbl-sm">состав: fastapi/uvicorn/onnx</text>
+
+  <rect x="760" y="60" width="180" height="80" rx="8" class="box4"/>
+  <text x="850" y="88" text-anchor="middle" class="lbl-b">GHCR public</text>
+  <text x="850" y="106" text-anchor="middle" class="lbl-sm">:v1 :v2 :vN-&lt;sha&gt;</text>
+  <text x="850" y="120" text-anchor="middle" class="lbl-sm">375 МБ &lt; 1 ГБ</text>
+
+  <path d="M190,100 L250,100" class="arr-d"/>
+  <path d="M450,100 L510,100" class="arr-d"/>
+  <path d="M700,100 L760,100" class="arr-d"/>
+  <text x="480" y="180" text-anchor="middle" class="lbl-sm">Кластер (и курсовой скрипт) тянет образ анонимно; v1/v2 отличаются только версией в метаданных — для демо update/rollback</text>
+</svg>
+</div>
+
+<h2>4. Жизненный цикл реплики и масштабирование</h2>
+<div class="scroll">
+<table>
+  <tr><th>Шаг</th><th>Что происходит</th></tr>
+  <tr><td>1. Развёртывание</td><td><code>kubectl apply -k k8s/ -n hw2</code>: создаются ConfigMap, Secret, PVC, Job, Deployment, Service, HPA, Postgres.</td></tr>
+  <tr><td>2. Загрузка модели</td><td>Job <code>model-download</code> скачивает <code>model.onnx</code> с HF на PVC (при недоступности HF — fallback на копию внутри образа). Завершается до готовности реплик.</td></tr>
+  <tr><td>3. Старт Pod</td><td>Том монтируется в <code>/data</code> readOnly. Фоновый поток грузит модель по <code>MODEL_PATH</code> (ретраи каждые 2 с, пока файл не появится). Liveness <code>/v2/health/live</code> отвечает сразу, readiness <code>/v2/health/ready</code> — только после загрузки.</td></tr>
+  <tr><td>4. Ready</td><td>Service начинает слать трафик на реплику. Пересоздание Pod не требует повторной загрузки модели — файлы уже на PVC.</td></tr>
+  <tr><td>5. Нагрузка</td><td>metrics-server собирает CPU → HPA сравнивает с целью 50% от request (100m) → при превышении добавляет реплику (до 3). После снятия нагрузки окно стабилизации 60 с → возврат к 2.</td></tr>
+  <tr><td>6. Обновление/откат</td><td><code>kubectl set image …:v2</code> → rolling update; <code>kubectl rollout undo</code> → возврат v1. Версия видна в <code>/metadata</code> и ответах infer.</td></tr>
+</table>
+</div>
+
+<h2>5. Карта файлов</h2>
+<pre>app/main.py            FastAPI: OIP v2 + /metadata + /forecast, валидация, фоновая загрузка модели
+app/forecast.py        numpy-порт препроцессинга Timestral + обёртка onnx.reference
+app/pg.py              минимальный Postgres-клиент на stdlib (MD5-auth + simple query)
+app/download_model.py  entrypoint Job: скачивание модели с HF на PVC
+Dockerfile             python:3.12-slim, ARG IMAGE_VERSION, OPENBLAS_NUM_THREADS=1
+k8s/*.yaml             Deployment/Service/ConfigMap/Secret/PVC/Job/HPA/feature-db + check.yaml
+k8s/examples/          infer.json (OIP), forecast.json (entity_id), forecast-context.json
+.github/workflows/     CI: buildx matrix v1/v2 → GHCR + SBOM
+model_ref/             модель, референсный upstream-код, тесты (test_port, test_contract),
+                       нагрузочный тест (loadtest.py) и evidence демо</pre>
+
+<p class="muted">Репозиторий: github.com/Andreev-Daniil/mlops-inference · отчёты: docs/report.html (итоги), docs/demo.html (живой тест и демо).</p>

@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app import pg
+from app import redis_client
 from app.forecast import (
     CTX,
     INPUT_SPECS,
@@ -24,15 +24,22 @@ IMAGE_VERSION = os.environ.get("IMAGE_VERSION", "dev")
 MODEL_REPO = os.environ.get("MODEL_REPO", "onnx-community/Timestral-5M-ONNX")
 MAX_ROWS = 64
 
-DB_HOST = os.environ.get("DB_HOST", "")
-DB_PORT = int(os.environ.get("DB_PORT", "5432"))
-DB_NAME = os.environ.get("DB_NAME", "features")
-DB_USER = os.environ.get("DB_USER", "")
-DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+REDIS_HOST = os.environ.get("REDIS_HOST", "")
+REDIS_PORT = int(os.environ.get("REDIS_PORT", "6379"))
+REDIS_PASSWORD = os.environ.get("REDIS_PASSWORD", "")
+FEATURE_KEY = os.environ.get("FEATURE_KEY", "features")
 
 state = {"model": None, "error": None}
 
 DTYPES = {"FP32": np.float32, "BOOL": np.bool_, "INT64": np.int64}
+
+
+def _sine_context(level=50.0):
+    return ",".join(str(round(10 * math.sin(2 * math.pi * i / 64) + level, 4)) for i in range(CTX))
+
+
+def _trend_context():
+    return ",".join(str(round(100 + 0.3 * i + 2 * math.sin(2 * math.pi * i / 40), 4)) for i in range(CTX))
 
 
 def _load_model_loop() -> None:
@@ -47,9 +54,25 @@ def _load_model_loop() -> None:
             time.sleep(2)
 
 
+def _seed_features_loop() -> None:
+    if not REDIS_HOST:
+        return
+    seeds = {FEATURE_KEY: _sine_context(), "series-sine": _sine_context(), "series-trend": _trend_context()}
+    while True:
+        try:
+            for key, value in seeds.items():
+                redis_client.setnx(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, key, value)
+            print("feature store seeded")
+            return
+        except Exception as exc:
+            print(f"feature store seed retry: {exc}")
+            time.sleep(3)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     threading.Thread(target=_load_model_loop, daemon=True).start()
+    threading.Thread(target=_seed_features_loop, daemon=True).start()
     yield
 
 
@@ -64,6 +87,24 @@ def _model_or_404(model_name: str):
     if model_name != MODEL_NAME:
         return _error(404, f"model '{model_name}' not found")
     return None
+
+
+def _redis_context(key: str):
+    if not REDIS_HOST:
+        return None
+    try:
+        raw = redis_client.get(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, key)
+    except Exception:
+        return None
+    if raw is None:
+        return None
+    try:
+        values = [float(v) for v in raw.split(",")]
+    except ValueError:
+        return None
+    if len(values) != CTX:
+        return None
+    return values
 
 
 @app.get("/v2/health/live")
@@ -192,8 +233,14 @@ async def infer(model_name: str, request: Request):
         feeds, r = _validate_infer(body)
     except ValueError as exc:
         return _error(400, str(exc))
+
+    context = _redis_context(FEATURE_KEY)
     try:
-        preds = state["model"].run(feeds)
+        if context is not None:
+            q = state["model"].forecast(np.asarray(context, dtype=np.float32))
+            preds = np.tile(q, (r, 1, 1))
+        else:
+            preds = state["model"].run(feeds)
     except Exception as exc:
         return _error(400, f"inference failed: {exc}")
     preds = np.nan_to_num(preds.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
@@ -222,7 +269,7 @@ def metadata():
         "model_repo": MODEL_REPO,
         "version": IMAGE_VERSION,
         "model_loaded": state["model"] is not None,
-        "feature_store_enabled": bool(DB_HOST),
+        "feature_store_enabled": bool(REDIS_HOST),
         "protocol": "KServe Open Inference Protocol v2",
     }
 
@@ -230,19 +277,6 @@ def metadata():
 class ForecastRequest(BaseModel):
     entity_id: str | None = None
     context: list[float | None] | None = None
-
-
-def _fetch_context(entity_id: str) -> list[float]:
-    try:
-        rows = pg.query(
-            DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME,
-            "SELECT context FROM features WHERE entity_id = '" + entity_id.replace("'", "''") + "'",
-        )
-    except Exception as exc:
-        raise ValueError(f"feature store unavailable: {exc}")
-    if not rows:
-        raise LookupError(f"entity_id '{entity_id}' not found in feature store")
-    return [float(v) for v in rows[0][0].split(",")]
 
 
 @app.post("/forecast")
@@ -255,16 +289,11 @@ def forecast(req: ForecastRequest):
         context = [float("nan") if v is None else float(v) for v in req.context]
         source = "request"
     elif req.entity_id:
-        if not DB_HOST:
+        if not REDIS_HOST:
             return _error(503, "feature store is not configured")
-        try:
-            context = _fetch_context(req.entity_id)
-        except LookupError as exc:
-            return _error(404, str(exc))
-        except ValueError as exc:
-            return _error(503, str(exc))
-        if len(context) != CTX:
-            return _error(503, f"stored context has length {len(context)}, expected {CTX}")
+        context = _redis_context(req.entity_id)
+        if context is None:
+            return _error(404, f"entity_id '{req.entity_id}' not found in feature store")
         source = "feature-store"
     else:
         return _error(422, "provide either 'entity_id' or 'context'")

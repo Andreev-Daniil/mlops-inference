@@ -1,0 +1,101 @@
+Локальная проверка ДЗ2 без отправки в S3.
+Kubernetes context "docker-desktop"
+Namespace hw2-eb37bf1e3db16abe
+Проверка: deployment
+deployment PASS 2/2
+Проверка: service
+Pod hw2-dns-392b9c165a: ожидание до 1m30s
+Pod hw2-dns-392b9c165a: Pending ContainerCreating (0s)
+Pod hw2-dns-392b9c165a: Pending ErrImagePull (7s)
+Pod hw2-dns-392b9c165a (get): "LAST SEEN   TYPE      REASON      OBJECT                   MESSAGE\n7s          Normal    Scheduled   pod/hw2-dns-392b9c165a   Successfully assigned hw2-eb37bf1e3db16abe/hw2-dns-392b9c165a to desktop-control-plane\n6s          Normal    Pulling     pod/hw2-dns-392b9c165a   Pulling image \"busybox:1.37\"\n2s          Warning   Failed      pod/hw2-dns-392b9c165a   Failed to pull image \"busybox:1.37\": failed to pull and unpack image \"docker.io/library/busybox:1.37\": short read: expected 610 bytes but got 0: unexpected EOF\n2s          Warning   Failed      pod/hw2-dns-392b9c165a   Error: ErrImagePull\n1s          Normal    BackOff     pod/hw2-dns-392b9c165a   Back-off pulling image \"busybox:1.37\"\n1s          Warning   Failed      pod/hw2-dns-392b9c165a   Error: ImagePullBackOff"
+kubectl logs: Error from server (BadRequest): container "hw2-dns-392b9c165a" in pod "hw2-dns-392b9c165a" is waiting to start: image can't be pulled
+
+service Pod hw2-dns-392b9c165a: Pending ErrImagePull: не удалось выполнить проверку в кластере: failed to pull and unpack image "docker.io/library/busybox:1.37": short read: expected 610 bytes but got 0: unexpected EOF
+service INFRA — не оценено
+Pod files-55d8e461b0: ожидание до 2m0s
+Pod files-55d8e461b0: Pending ContainerCreating (0s)
+Pod files-55d8e461b0: Pending ErrImagePull (4s)
+Pod files-55d8e461b0 (get): "LAST SEEN   TYPE      REASON    OBJECT                 MESSAGE\n4s          Normal    Pulling   pod/files-55d8e461b0   Pulling image \"busybox:1.37\"\n1s          Warning   Failed    pod/files-55d8e461b0   Failed to pull image \"busybox:1.37\": failed to pull and unpack image \"docker.io/library/busybox:1.37\": short read: expected 610 bytes but got 0: unexpected EOF\n1s          Warning   Failed    pod/files-55d8e461b0   Error: ErrImagePull\n1s          Normal    BackOff   pod/files-55d8e461b0   Back-off pulling image \"busybox:1.37\"\n1s          Warning   Failed    pod/files-55d8e461b0   Error: ImagePullBackOff"
+kubectl logs: Error from server (BadRequest): container "hash" in pod "files-55d8e461b0" is waiting to start: image can't be pulled
+
+Проверка: probes
+probes PASS 2/2
+Проверка: pvc
+pvc Pod files-55d8e461b0: Pending ErrImagePull: не удалось выполнить проверку в кластере: failed to pull and unpack image "docker.io/library/busybox:1.37": short read: expected 610 bytes but got 0: unexpected EOF
+pvc INFRA — не оценено
+Проверка: config
+config PASS 2/2
+update SKIP 0/1
+Проверка: database
+database обе нагрузки должны получать учётные данные из inference-db
+database FAIL 0/1
+hpa SKIP 0/1
+{
+  "user": "andrn",
+  "index": "",
+  "run": "7b38a77e6089be8db8dcbe82",
+  "started": "2026-12-24T18:34:03.2945032Z",
+  "score": 6,
+  "max": 13,
+  "stage": "finished",
+  "checks": [
+    {
+      "test": "deployment",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "service",
+      "points": 0,
+      "max": 2,
+      "status": "INFRA"
+    },
+    {
+      "test": "probes",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "pvc",
+      "points": 0,
+      "max": 2,
+      "status": "INFRA"
+    },
+    {
+      "test": "config",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "update",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    },
+    {
+      "test": "database",
+      "points": 0,
+      "max": 1,
+      "status": "FAIL"
+    },
+    {
+      "test": "hpa",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    }
+  ]
+}
+PASS  2/2  Deployment, реплики и ресурсы
+INFRA —    Service, DNS и inference (не оценено)
+PASS  2/2  Пробы и восстановление реплик
+INFRA —    Загрузка и сохранность модели на PVC (не оценено)
+PASS  2/2  ConfigMap и смена имени модели
+SKIP  —    Обновление и откат
+FAIL  0/1  База признаков и Secret
+SKIP  —    Масштабирование HPA
+Подтверждено баллов: 6. Повторите проверку после устранения проблем инфраструктуры.
+Отчёт: hw2-7b38a77e6089be8db8dcbe82.json

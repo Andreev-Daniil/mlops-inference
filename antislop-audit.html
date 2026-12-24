@@ -1,0 +1,68 @@
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 960px; margin: 0 auto; padding: 24px 16px; line-height: 1.55; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; border-bottom: 1px solid rgba(128,128,128,.35); padding-bottom: .3rem; }
+  code, pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86rem; }
+  pre { background: rgba(128,128,128,.12); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid rgba(128,128,128,.35); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: rgba(128,128,128,.12); }
+  .ok { color: #2e9e5b; font-weight: 600; white-space: nowrap; }
+  .warn { color: #daa54a; font-weight: 600; white-space: nowrap; }
+  .badge { display: inline-block; background: rgba(46,158,91,.15); color: #2e9e5b; border-radius: 6px; padding: 2px 8px; font-size: .8rem; font-weight: 600; }
+  .muted { opacity: .75; font-size: .88rem; }
+  .scroll { overflow-x: auto; }
+</style>
+
+<h1>Аудит проекта скиллом anti-slop</h1>
+<p class="muted">24 декабря 2026 · скиллы <code>antislop</code> + <code>antislop-code</code> установлены из github.com/miqdadbadjuber/anti-slop в <code>~/.qwen/skills/</code> · проект: mlops-inference (Timestral-5M в Kubernetes)</p>
+<p><span class="badge">Scoped Delivery Gate: PASS</span></p>
+
+<h2>Область применения</h2>
+<p>Ядро antislop прямо ограничивает scope: «Not for backend, data, infrastructure, or test-only work… unless the task is cleaning code comments». Наш проект — backend/инфраструктура, поэтому применим именно <b>antislop-code</b> (гигиена комментариев) + механизмы ядра (purpose test, R-31, Delivery Gate в scoped-формате). UI-правила (R-02…R-40 про дизайн) к коду сервиса не применяются.</p>
+
+<h2>Инвентаризация комментариев</h2>
+<div class="scroll">
+<table>
+  <tr><th>Файл</th><th>Комментарии</th><th>Вердикт</th></tr>
+  <tr><td><code>app/main.py</code></td><td>1 docstring (<code>_validate_infer</code>: контракт ошибок ValueError → 400)</td><td class="ok">KEEP — одна строка, документирует неочевидное поведение (клиентские сообщения ошибок)</td></tr>
+  <tr><td><code>app/forecast.py</code></td><td>module docstring + 3 docstring функций (численные контракты: float64→float32, формы тензоров, семантика)</td><td class="ok">KEEP — протокол/алгоритм/лицензия; <span class="warn">сжат</span> module docstring 7→2 строки (перечисление шагов конвейера дублировало имена функций)</td></tr>
+  <tr><td><code>app/pg.py</code></td><td>module docstring</td><td class="warn">сжат 4→2 строки: сохранены оба факта (запрет psycopg из-за allowlist; требование md5-auth у feature-db), убрана «вода»</td></tr>
+  <tr><td><code>app/download_model.py</code>, тесты и демо-скрипты <code>model_ref/*.py</code> (наши)</td><td>комментариев нет</td><td class="ok">чисто</td></tr>
+  <tr><td><code>Dockerfile</code>, <code>k8s/*.yaml</code>, <code>.github/workflows/build.yml</code></td><td>комментариев нет</td><td class="ok">чисто</td></tr>
+  <tr><td><code>model_ref/scaler.py, masks.py, forecaster.py, core.py</code></td><td>docstring upstream-кода (Apache-2.0)</td><td class="ok">НЕ ТРОГАТЬ — вендоренный референс, лицензионные уведомления защищены правилом «preserve licensing and legal notices»</td></tr>
+</table>
+</div>
+
+<h2>Что исправлено (только комментарии, код не изменён)</h2>
+<pre>app/pg.py       −3 строки: «Minimal PostgreSQL client… Keeps the image inside…» →
+                «Stdlib-only Postgres client (MD5 auth + simple query): no psycopg, to stay in the allowed dependency list.
+                 feature-db must run with POSTGRES_HOST_AUTH_METHOD=md5 to match.»
+app/forecast.py −5 строк: перечисление шагов конвейера убрано, сохранены provenance + Apache-2.0 + ключевой численный факт.
+
+git diff --stat: 2 files changed, 4 insertions(+), 9 deletions(-) — только docstring.
+Проверка после правок: model_ref/test_port.py → OK (MAE 0.125, все сценарии).</pre>
+
+<h2>Code Comment Checklist (antislop-code)</h2>
+<pre>[x] Каждый комментарий добавляет информацию, которой нет в коде (R-31)
+[x] Нет декоративных разделителей, ALL CAPS баннеров, box-drawing заголовков
+[x] Нет пересказа очевидной строки/объявления/сигнатуры
+[x] Нет пошаговой narration («Step 1…», «First… Next…»)
+[x] Нет пустых лейблов («Main logic») и расплывчатых TODO
+[x] Нет changelog-комментариев («Added…», «Fixed…») и excuse-комментариев («Simplified for brevity»)
+[x] Нет декоративных emoji и end-маркеров
+[x] Плотность: один комментарий на логический блок (docstring на функцию), не на строку
+[x] Каждый комментарий — 1–2 строки, вторая несёт новый факт
+[x] Формулировки короткие, естественные, sentence case
+[x] Scope guardrail соблюдён: изменены только комментарии, код нетронут (diff + тест подтверждают)</pre>
+
+<h2>Scoped Delivery Gate — PASS</h2>
+<pre>R-31 PASS: каждый оставленный комментарий имеет причину в одну строку
+           (лицензия/provenance порта; численные контракты; ограничение allowlist; md5-связь с feature-db).
+Comment checklist PASS: все 11 пунктов выше.
+Scope guardrail PASS: git diff — только docstring (4+/9−), test_port.py OK после правок.
+Vendored upstream PASS: файлы mistralai/timestral не изменены (Apache-2.0 attribution сохранена).
+Untouched blocks (outside this edit): Hard Gate UI / Purpose-Gate UI / Liveliness — N/A (backend-проект, UI нет).</pre>
+
+<h2>Замечание</h2>
+<p>Проект изначально писался в стиле «комментарии только там, где есть неочевидный why» — поэтому слоп-паттернов (баннеры, narration, emoji, changelog) не найдено вовсе. Единственная категория, где нашлось что поправить, — «over-explained comment»: два module-docstring были длиннее, чем нужно для их фактов. Сжаты без потери информации.</p>

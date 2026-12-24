@@ -1,0 +1,89 @@
+Локальная проверка ДЗ2 без отправки в S3.
+Kubernetes context "docker-desktop"
+Namespace hw2-d016b1445821d659
+Проверка: deployment
+deployment PASS 2/2
+Проверка: service
+service нет соответствующего targetPort
+service FAIL 0/2
+Проверка: probes
+probes нет двух реплик или порта
+probes FAIL 0/2
+Проверка: pvc
+pvc нет двух реплик или порта
+pvc FAIL 0/2
+Проверка: config
+config port-forward service/inference:8000
+config FAIL 0/2
+update SKIP 0/1
+database SKIP 0/1
+hpa SKIP 0/1
+{
+  "user": "andrn",
+  "index": "",
+  "run": "019a017a75a8db3f762b1a29",
+  "started": "2026-12-24T18:15:15.1281098Z",
+  "score": 2,
+  "max": 13,
+  "stage": "finished",
+  "checks": [
+    {
+      "test": "deployment",
+      "points": 2,
+      "max": 2,
+      "status": "PASS"
+    },
+    {
+      "test": "service",
+      "points": 0,
+      "max": 2,
+      "status": "FAIL"
+    },
+    {
+      "test": "probes",
+      "points": 0,
+      "max": 2,
+      "status": "FAIL"
+    },
+    {
+      "test": "pvc",
+      "points": 0,
+      "max": 2,
+      "status": "FAIL"
+    },
+    {
+      "test": "config",
+      "points": 0,
+      "max": 2,
+      "status": "FAIL"
+    },
+    {
+      "test": "update",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    },
+    {
+      "test": "database",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    },
+    {
+      "test": "hpa",
+      "points": 0,
+      "max": 1,
+      "status": "SKIP"
+    }
+  ]
+}
+PASS  2/2  Deployment, реплики и ресурсы
+FAIL  0/2  Service, DNS и inference
+FAIL  0/2  Пробы и восстановление реплик
+FAIL  0/2  Загрузка и сохранность модели на PVC
+FAIL  0/2  ConfigMap и смена имени модели
+SKIP  —    Обновление и откат
+SKIP  —    База признаков и Secret
+SKIP  —    Масштабирование HPA
+Итого: 2 из 13 баллов
+Отчёт: hw2-019a017a75a8db3f762b1a29.json
