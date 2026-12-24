@@ -19,7 +19,7 @@ from app.forecast import (
 )
 
 MODEL_NAME = os.environ.get("MODEL_NAME", "timestral-5m")
-MODEL_PATH = os.environ.get("MODEL_PATH", "/data/model.onnx")
+MODEL_PATH = os.environ.get("MODEL_PATH", "/app/artifacts/model.onnx")
 IMAGE_VERSION = os.environ.get("IMAGE_VERSION", "dev")
 MODEL_REPO = os.environ.get("MODEL_REPO", "onnx-community/Timestral-5M-ONNX")
 MAX_ROWS = 64
@@ -246,6 +246,14 @@ async def infer(model_name: str, request: Request):
             preds = state["model"].run(feeds)
     except Exception as exc:
         return _error(400, f"inference failed: {exc}")
+    if os.environ.get("DEBUG_INFER"):
+        raw = None
+        try:
+            raw = redis_client.get(REDIS_HOST, REDIS_PORT, REDIS_PASSWORD, FEATURE_KEY)
+        except Exception:
+            pass
+        print(f"DEBUG_INFER r={r} ctx={'redis' if context is not None else 'tensors'} "
+              f"raw_head={str(raw)[:60]!r} out_head={preds.flatten()[:3].tolist()}", flush=True)
     preds = np.nan_to_num(preds.astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
     response = {
         "model_name": MODEL_NAME,
