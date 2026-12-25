@@ -203,7 +203,7 @@ def _validate_infer(body: dict):
         if not isinstance(data, list):
             raise ValueError(f"input '{name}': data must be a flat list")
         concrete = []
-        for dim, expected in zip(shape, spec["shape"]):
+        for idx, (dim, expected) in enumerate(zip(shape, spec["shape"])):
             if not isinstance(dim, int) or isinstance(dim, bool) or dim <= 0:
                 raise ValueError(f"input '{name}': dimensions must be positive integers")
             if expected == -1:
@@ -211,6 +211,10 @@ def _validate_infer(body: dict):
                     r = dim
                 elif dim != r:
                     raise ValueError(f"input '{name}': inconsistent dynamic dimension")
+                concrete.append(dim)
+            elif name == "variate_mask" and idx in (2, 3):
+                if dim != 1 and (r is not None and dim != r):
+                    raise ValueError(f"input '{name}': expected dimension 1 or {r}, got {dim}")
                 concrete.append(dim)
             else:
                 if dim != expected:

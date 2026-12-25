@@ -18,7 +18,7 @@ INPUT_SPECS = [
     {"name": "scaled", "datatype": "FP32", "shape": [-1, CTX]},
     {"name": "missing", "datatype": "FP32", "shape": [-1, CTX]},
     {"name": "time_mask", "datatype": "BOOL", "shape": [-1, 1, NP + H, NP + H]},
-    {"name": "variate_mask", "datatype": "BOOL", "shape": [NP + H, 1, -1, -1]},
+    {"name": "variate_mask", "datatype": "BOOL", "shape": [NP + H, 1, 1, 1]},
     {"name": "positions", "datatype": "INT64", "shape": [-1, NP + H]},
 ]
 OUTPUT_SPECS = [
