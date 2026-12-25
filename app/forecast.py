@@ -15,14 +15,14 @@ QUANTILE_LEVELS = [
 FP32_EPS = np.finfo(np.float32).eps
 
 INPUT_SPECS = [
-    {"name": "scaled", "datatype": "FP32", "shape": ["R", CTX]},
-    {"name": "missing", "datatype": "FP32", "shape": ["R", CTX]},
-    {"name": "time_mask", "datatype": "BOOL", "shape": ["R", 1, NP + H, NP + H]},
-    {"name": "variate_mask", "datatype": "BOOL", "shape": [NP + H, 1, "R", "R"]},
-    {"name": "positions", "datatype": "INT64", "shape": ["R", NP + H]},
+    {"name": "scaled", "datatype": "FP32", "shape": [-1, CTX]},
+    {"name": "missing", "datatype": "FP32", "shape": [-1, CTX]},
+    {"name": "time_mask", "datatype": "BOOL", "shape": [-1, 1, NP + H, NP + H]},
+    {"name": "variate_mask", "datatype": "BOOL", "shape": [NP + H, 1, -1, -1]},
+    {"name": "positions", "datatype": "INT64", "shape": [-1, NP + H]},
 ]
 OUTPUT_SPECS = [
-    {"name": "preds", "datatype": "FP32", "shape": ["R", PS, len(QUANTILE_LEVELS)]},
+    {"name": "preds", "datatype": "FP32", "shape": [-1, PS, len(QUANTILE_LEVELS)]},
 ]
 
 

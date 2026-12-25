@@ -151,6 +151,23 @@ def model_ready(model_name: str):
     return {}
 
 
+def _flatten_if_nested(data: list, shape: list[int], name: str) -> list:
+    if not data or not isinstance(data[0], list):
+        return data
+    def _walk(node, dims):
+        if not dims:
+            if isinstance(node, list):
+                raise ValueError(f"input '{name}': nested data rank exceeds shape {shape}")
+            return [node]
+        if not isinstance(node, list) or len(node) != dims[0]:
+            raise ValueError(f"input '{name}': nested data does not match shape {shape}")
+        out = []
+        for child in node:
+            out.extend(_walk(child, dims[1:]))
+        return out
+    return _walk(data, shape)
+
+
 def _validate_infer(body: dict):
     """Returns (feeds, r) or raises ValueError with a client-facing message."""
     inputs = body.get("inputs")
@@ -189,16 +206,17 @@ def _validate_infer(body: dict):
         for dim, expected in zip(shape, spec["shape"]):
             if not isinstance(dim, int) or isinstance(dim, bool) or dim <= 0:
                 raise ValueError(f"input '{name}': dimensions must be positive integers")
-            if expected == "R":
+            if expected == -1:
                 if r is None:
                     r = dim
                 elif dim != r:
-                    raise ValueError(f"input '{name}': inconsistent dynamic dimension R")
+                    raise ValueError(f"input '{name}': inconsistent dynamic dimension")
                 concrete.append(dim)
             else:
                 if dim != expected:
                     raise ValueError(f"input '{name}': expected dimension {expected}, got {dim}")
                 concrete.append(expected)
+        data = _flatten_if_nested(data, concrete, name)
         if len(data) != math.prod(concrete):
             raise ValueError(f"input '{name}': data length {len(data)} does not match shape {concrete}")
         dtype = DTYPES[spec["datatype"]]
